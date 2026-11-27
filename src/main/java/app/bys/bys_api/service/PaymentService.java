@@ -11,6 +11,7 @@ import app.bys.bys_api.model.entity.*;
 import app.bys.bys_api.model.enums.*;
 import app.bys.bys_api.model.event.MobilePaymentCreatedEvent;
 import app.bys.bys_api.repository.*;
+import app.bys.bys_api.service.exchange.ExchangeRateService;
 import app.bys.bys_api.utils.MediaConstants;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -48,6 +50,10 @@ public class PaymentService {
     private final NotificationService notificationService;
     private final ApplicationEventPublisher eventPublisher;
     private final C2pAttemptRepository c2pAttemptRepository;
+    private final ExchangeRateService exchangeRateService;
+
+    // Margen para cambios de tasa entre que el cliente ve el monto y reporta el pago.
+    private static final BigDecimal MIN_AMOUNT_FACTOR = new BigDecimal("0.97");
 
     // Un pago C2P en curso o aprobado impide registrar un pago manual para la misma oferta
     private static final Set<C2pAttemptStatus> ACTIVE_C2P_STATUSES = Set.of(
@@ -120,6 +126,7 @@ public class PaymentService {
         }
 
         checkNoActiveC2p(offer);
+        checkMobileAmountCoversOffer(offer, mobilePaymentDto.getAmountInBolivars());
 
         Payment mobilePayment = paymentMapper.mobileDtoToEntity(mobilePaymentDto);
 
@@ -312,8 +319,22 @@ public class PaymentService {
         }
     }
 
+    /**
+     * El pago movil se acepta automaticamente si Bancamiga muestra un movimiento con el mismo monto,
+     * asi que el monto reportado debe cubrir la oferta (USD x tasa vigente, con un margen por cambio de tasa).
+     */
+    private void checkMobileAmountCoversOffer(Offer offer, Double amountInBolivars) {
+        BigDecimal rate = exchangeRateService.getCurrentOrThrow().getRate();
+        BigDecimal expected = ExchangeRateService.toBolivars(BigDecimal.valueOf(offer.getPrice()), rate);
+        BigDecimal minimum = expected.multiply(MIN_AMOUNT_FACTOR);
+        if (amountInBolivars == null || BigDecimal.valueOf(amountInBolivars).compareTo(minimum) < 0) {
+            throw new ConflictException("El monto pagado no corresponde al de la oferta. El monto es Bs "
+                    + expected.toPlainString() + ". Si ya pagaste, contacta a soporte.");
+        }
+    }
+
     public void attachScreenshotToPayment(MultipartFile screenshot, Payment payment) {
-        if (screenshot != null) {
+        if (screenshot != null && !screenshot.isEmpty()) {
             Picture picture = new Picture();
             picture.setPayment(payment);
             String url = uploadImage(screenshot);

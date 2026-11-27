@@ -35,7 +35,8 @@ public class PaymentController {
     @PostMapping("/mobile")
     public ResponseEntity<MobilePaymentDto> createMobilePayment(
             @Validated(OnCreate.class) @RequestPart(name = "payment") MobilePaymentDto mobilePaymentDto,
-            @RequestPart(name = "screenshot") MultipartFile picture, Authentication authentication) {
+            // Captura opcional: el pago movil se confirma automaticamente con Bancamiga.
+            @RequestPart(name = "screenshot", required = false) MultipartFile picture, Authentication authentication) {
 
         MobilePaymentDto paymentDto = paymentService.createMobilePayment(mobilePaymentDto, picture, authentication.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(paymentDto);

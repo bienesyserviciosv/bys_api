@@ -23,6 +23,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long>, JpaSpec
     List<Payment> findByPaymentTypeAndPaymentStatusAndPaymentDateAfter(
             PaymentType paymentType, PaymentStatus paymentStatus, LocalDateTime cutoff);
 
+    boolean existsByBancamigaRefpk(String bancamigaRefpk);
+
     @Query("SELECT COUNT(p) FROM Payment p  WHERE p.paymentStatus = 'ACCEPTED'")
     long countCompletedTransactions();
 

@@ -110,6 +110,12 @@ public class BancamigaVerificationService {
         if (payment == null || payment.getPaymentStatus() != PaymentStatus.PENDING) {
             return;
         }
+        // Un mismo movimiento del banco no puede pagar dos ofertas (p. ej. el cliente reporta el mismo pago dos veces).
+        if (movement.getRefpk() != null && paymentRepository.existsByBancamigaRefpk(movement.getRefpk())) {
+            log.warn("Movimiento de Bancamiga con Refpk {} ya fue usado por otro pago; el pago {} queda PENDING para revision",
+                    movement.getRefpk(), paymentId);
+            return;
+        }
 
         try {
             Payment accepted = paymentService.acceptPayment(paymentId);
