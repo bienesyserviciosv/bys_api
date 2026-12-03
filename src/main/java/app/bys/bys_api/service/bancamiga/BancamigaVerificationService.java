@@ -66,7 +66,8 @@ public class BancamigaVerificationService {
         String phone = buildFullPhone(payment);
 
         if (bankCode == null || date == null || phone == null) {
-            log.debug("Payment {} no tiene datos suficientes para consultar Bancamiga (banco/fecha/telefono)", paymentId);
+            log.warn("Pago {} sin datos suficientes para consultar Bancamiga (banco={}, fecha={}, telefono={}); queda PENDING",
+                    paymentId, bankCode != null, date != null, phone != null);
             return;
         }
 
