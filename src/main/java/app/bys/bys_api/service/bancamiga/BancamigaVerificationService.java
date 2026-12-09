@@ -86,6 +86,15 @@ public class BancamigaVerificationService {
         }
     }
 
+    @Async
+    public void handleWebhookMovementAsync(BancamigaWebhookPayload webhookPayload) {
+        try {
+            handleWebhookMovement(webhookPayload);
+        } catch (RuntimeException e) {
+            log.error("Error procesando el webhook de Bancamiga con Refpk {}: {}", webhookPayload.getRefpk(), e.getMessage(), e);
+        }
+    }
+
     public void handleWebhookMovement(BancamigaWebhookPayload webhookPayload) {
         if (!bancamigaEnabled) {
             log.debug("Bancamiga deshabilitado, se ignora el webhook con Refpk {}", webhookPayload.getRefpk());

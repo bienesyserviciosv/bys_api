@@ -41,7 +41,8 @@ public class BancamigaWebhookController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        bancamigaVerificationService.handleWebhookMovement(payload);
+        // Se procesa en segundo plano para responder al instante: Bancamiga corta la conexion si tardamos (nginx 499).
+        bancamigaVerificationService.handleWebhookMovementAsync(payload);
         return ResponseEntity.ok(new BancamigaWebhookResponse(200, payload.getRefpk()));
     }
 
