@@ -33,6 +33,10 @@ public class NotificationDto {
     @JsonProperty("service_request_id")
     private Long serviceRequestId;
 
+    // Descripcion de la solicitud, para que la app no tenga que pedir cada solicitud por separado.
+    @JsonProperty("service_request_description")
+    private String serviceRequestDescription;
+
     @JsonProperty("offer_id")
     private Long offerId;
 

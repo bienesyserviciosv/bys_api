@@ -12,6 +12,7 @@ public interface NotificationMapper {
 
     @Mapping(source = "serviceProvider.id", target = "serviceProviderId")
     @Mapping(source = "serviceRequest.id", target = "serviceRequestId")
+    @Mapping(source = "serviceRequest.description", target = "serviceRequestDescription")
     @Mapping(source = "finalUser.id", target = "finalUserId")
     @Mapping(source = "payment.id", target = "paymentId")
     @Mapping(source = "notificationType.message", target = "message")
