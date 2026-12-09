@@ -22,6 +22,8 @@ public abstract class PaymentMapper {
     public abstract void updatePaymentFromTransferDto(TransferPaymentDto transferPaymentDto, @MappingTarget Payment payment);
 
     @Mapping(target = "offer", source = "offerId")
+    @Mapping(target = "bancamigaVerifiedAt", ignore = true)
+    @Mapping(target = "bancamigaMatchSource", ignore = true)
     public abstract Payment mobileDtoToEntity(MobilePaymentDto mobilePaymentDto);
 
     @Mapping(target = "offerId", source = "offer.id")
@@ -29,6 +31,8 @@ public abstract class PaymentMapper {
     public abstract MobilePaymentDto entityToMobileDto(Payment payment);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "bancamigaVerifiedAt", ignore = true)
+    @Mapping(target = "bancamigaMatchSource", ignore = true)
     public abstract void updatePaymentFromMobileDto(MobilePaymentDto mobilePaymentDto, @MappingTarget Payment payment);
 
     protected Offer mapOffer(Long id) {

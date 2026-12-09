@@ -77,4 +77,11 @@ public class MobilePaymentDto {
 
     @JsonProperty("payment_status")
     private PaymentStatus paymentStatus;
+
+    // Verificacion automatica con Bancamiga (solo lectura: la app no puede enviarlos).
+    @JsonProperty(value = "bancamiga_verified_at", access = JsonProperty.Access.READ_ONLY)
+    private LocalDateTime bancamigaVerifiedAt;
+
+    @JsonProperty(value = "bancamiga_match_source", access = JsonProperty.Access.READ_ONLY)
+    private String bancamigaMatchSource;
 }

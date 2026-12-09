@@ -60,7 +60,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long>, JpaSpec
                     p.id, p.bank, p.screenshot, fu.id, fu.name,
                     o.serviceRequest.specialization.specializationType, p.idNumber, p.referenceNumber,
                     p.paymentDate, p.phoneCode, p.phoneNumber, p.offer.id,
-                    p.amountInBolivars, o.price, p.paymentType, p.paymentStatus
+                    p.amountInBolivars, o.price, p.paymentType, p.paymentStatus,
+                    p.bancamigaVerifiedAt, p.bancamigaMatchSource
                 )
                 FROM Payment p
                 JOIN p.finalUser fu
@@ -84,7 +85,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long>, JpaSpec
                     p.id, p.bank, p.screenshot, fu.id, fu.name,
                     o.serviceRequest.specialization.specializationType, p.idNumber, p.referenceNumber,
                     p.paymentDate, p.phoneCode, p.phoneNumber, p.offer.id,
-                    p.amountInBolivars, o.price, p.paymentType, p.paymentStatus
+                    p.amountInBolivars, o.price, p.paymentType, p.paymentStatus,
+                    p.bancamigaVerifiedAt, p.bancamigaMatchSource
                 )
                 FROM Payment p
                 JOIN p.finalUser fu
